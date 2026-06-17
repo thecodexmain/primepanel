@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Kitchen & Salad Hub</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    /* Admin specific sleek desktop styles */
+    body {
+      background: #f4f6f9;
+      display: block;
+      color: #333;
+    }
+    .admin-wrapper {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #ddd;
+    }
+    .admin-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .metric-card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border-left: 4px solid var(--primary-color);
+    }
+    .metric-card.accent {
+      border-left-color: var(--accent-color);
+    }
+    .metric-card.success {
+      border-left-color: var(--success-color);
+    }
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .metric-val {
+      font-size: 28px;
+      font-weight: 700;
+      color: #111;
+    }
+    .admin-card {
+      background: white;
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+    .admin-card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: #2c3e50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-action {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+    .btn-action:hover {
+      filter: brightness(0.9);
+    }
+    .btn-danger {
+      background-color: #d9534f;
+    }
+    .orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: left;
+    }
+    .orders-table th, .orders-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .orders-table th {
+      background-color: #f7f9fa;
+      font-weight: 600;
+      color: #555;
+    }
+    .status-badge {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-badge.pending {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+    .status-badge.success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .config-form {
+      display: flex;
+      gap: 15px;
+      align-items: flex-end;
+    }
+    .config-form .form-group {
+      margin-bottom: 0;
+      flex-grow: 1;
+    }
+    @media (max-width: 768px) {
+      .metrics-row {
+        grid-template-columns: 1fr;
+      }
+      .config-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+    
+    /* Spinner animation */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Table Inputs */
+    .table-input {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      outline: none;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+    .table-input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 3px rgba(40, 116, 240, 0.2);
+    }
+    
+    /* Image Thumbnails */
+    .table-thumb {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border: 1px solid #eee;
+      border-radius: 4px;
+      background: white;
+      display: block;
+    }
+    
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-wrapper">
+    <!-- Admin Header -->
+    <div class="admin-header">
+      <div class="admin-title">Merchant Admin Panel</div>
+      <a href="/" class="btn-action" style="background-color: #fff; color: var(--primary-color); border: 1px solid var(--primary-color); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; height: 38px;">Go to Storefront</a>
+    </div>
+
+    <!-- Quick Stats Metrics -->
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-label">Total Orders</div>
+        <div class="metric-val" id="totalOrders">0</div>
+      </div>
+      <div class="metric-card success">
+        <div class="metric-label">Total Revenue</div>
+        <div class="metric-val">₹<span id="totalRevenue">0</span></div>
+      </div>
+      <div class="metric-card accent">
+        <div class="metric-label">Active UPI Address</div>
+        <div class="metric-val" id="activeUpi" style="font-size: 16px; margin-top: 10px; word-break: break-all;">Loading...</div>
+      </div>
+    </div>
+
+    <!-- UPI Configuration Setting -->
+    <div class="admin-card">
+      <h3 class="admin-card-title">UPI Configuration</h3>
+      <form id="upiForm" class="config-form">
+        <div class="form-group" style="flex-grow: 1;">
+          <label class="form-label" for="upiInput">Receive Payments UPI ID (PA Address)</label>
+          <input type="text" id="upiInput" class="form-input" placeholder="e.g. merchant@ybl" required>
+        </div>
+        <button type="submit" class="btn-action">Update UPI ID</button>
+      </form>
+    </div>
+
+    <!-- Recent Orders Table -->
+    <div class="admin-card">
+      <div class="admin-card-title">
+        <span>Recent Orders Recorded</span>
+        <button class="btn-action btn-danger" id="clearOrdersBtn" style="padding: 6px 12px; font-size: 12px;">Reset Orders Log</button>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Product Details</th>
+              <th>Price</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Date/Time</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody">
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                No orders recorded yet. Place a test checkout to see orders appear here!
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MAGIC SCRIPT MAKER: Product Catalog Scraper -->
+    <div class="admin-card" id="scraperCard">
+      <div class="admin-card-title">
+        <span style="display: flex; align-items: center; gap: 8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-color);"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Magic Script Maker (Catalog Scraper)
+        </span>
+        <span class="badge" style="background-color: var(--accent-color); color: white;">AUTOMATED SCANNER</span>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px; line-height: 1.5;">
+        Extract product catalogs from other storefront links (e.g. <code>https://kitchhsalhub.vercel.app/</code>) dynamically. Edit titles, adjust prices, and select products to save to your storefront.
+      </p>
+      
+      <div class="config-form" style="margin-bottom: 20px;">
+        <div class="form-group" style="flex-grow: 1;">
+          <label class="form-label" for="scrapeUrlInput">Target Website URL to Scrape</label>
+          <input type="url" id="scrapeUrlInput" class="form-input" placeholder="e.g. https://kitchhsalhub.vercel.app/" value="https://kitchhsalhub.vercel.app/">
+        </div>
+        <button type="button" id="scrapeBtn" class="btn-action" style="background-color: var(--accent-color); display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 45px; min-width: 160px; border-radius: 4px;">
+          <span id="scrapeBtnText">Extract Catalog</span>
+          <span id="scrapeSpinner" class="spinner" style="display: none;"></span>
+        </button>
+      </div>
+
+      <!-- Scraper Status / Notification Box -->
+      <div id="scrapeStatus" style="display: none; padding: 12px 15px; border-radius: 4px; margin-bottom: 20px; font-size: 13px; font-weight: 500; line-height: 1.4;"></div>
+
+      <!-- Scraped Preview Container (Hidden initially) -->
+      <div id="scrapedPreviewContainer" style="display: none; border-top: 1px solid var(--border-color); padding-top: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+          <h4 style="font-size: 15px; font-weight: 700; color: #2c3e50;">
+            Scraped Products Preview (<span id="scrapedCount">0</span> items found)
+          </h4>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" id="selectAllScrapedBtn" class="btn-action" style="padding: 6px 12px; font-size: 12px; background-color: #e2e6ea; color: #333; border: 1px solid #ddd;">Select All</button>
+            <button type="button" id="deselectAllScrapedBtn" class="btn-action" style="padding: 6px 12px; font-size: 12px; background-color: #e2e6ea; color: #333; border: 1px solid #ddd;">Deselect All</button>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto; max-height: 380px; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 20px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);">
+          <table class="orders-table" style="margin-top: 0;">
+            <thead style="position: sticky; top: 0; z-index: 10; background: #f7f9fa; box-shadow: 0 1px 0 #ddd;">
+              <tr>
+                <th style="width: 50px; text-align: center;">Import</th>
+                <th style="width: 60px; text-align: center;">Image</th>
+                <th>Product Title</th>
+                <th style="width: 140px;">Original Price (₹)</th>
+                <th style="width: 140px;">Selling Price (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="scrapedTableBody">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="background-color: #f8f9fa; border: 1px solid var(--border-color); padding: 20px; border-radius: 6px; display: flex; flex-direction: column; gap: 20px;">
+          <!-- Destination Choice -->
+          <div>
+            <label class="form-label" style="margin-bottom: 8px; font-weight: 700; color: #2c3e50; font-size: 14px;">Where to add products?</label>
+            <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+              <label style="font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: #333;">
+                <input type="radio" name="importDestination" value="main" checked style="transform: scale(1.15);"> Already existing web page (Main Catalog `products.json`)
+              </label>
+              <label style="font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: #333;">
+                <input type="radio" name="importDestination" value="custom" style="transform: scale(1.15);"> Create new category catalog
+              </label>
+            </div>
+          </div>
+
+          <!-- Custom Catalog Options (hidden by default) -->
+          <div id="customCatalogInputs" style="display: none; border-top: 1px dashed #ddd; padding-top: 15px; background: #fff; padding: 15px; border-radius: 6px; border: 1px solid #e0e0e0;">
+            <h5 style="margin: 0 0 12px 0; font-size: 13px; font-weight: 700; color: var(--primary-color);">Categorise according to Folder and Script name</h5>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+              <div>
+                <label class="form-label" for="importFolderName" style="font-weight: 600;">Folder Name *</label>
+                <input type="text" id="importFolderName" class="form-input" placeholder="e.g. Fans" style="padding: 8px 10px; font-size: 13px; border-color: var(--primary-color);">
+              </div>
+              <div>
+                <label class="form-label" for="importScriptName" style="font-weight: 600;">Script / Catalog Name *</label>
+                <input type="text" id="importScriptName" class="form-input" placeholder="e.g. Apollo" style="padding: 8px 10px; font-size: 13px; border-color: var(--primary-color);">
+              </div>
+            </div>
+            <div style="margin-top: 10px; font-size: 11px; color: var(--text-muted);">
+              File path will be: <code style="font-weight: bold; color: #333;">catalogs/&lt;folder_name&gt;/&lt;script_name&gt;.json</code>
+            </div>
+          </div>
+
+          <!-- Strategy & Submit Row -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+            <div>
+              <label class="form-label" style="margin-bottom: 6px; font-weight: 700; color: #2c3e50;">Import Strategy Mode</label>
+              <div style="display: flex; gap: 20px; align-items: center;">
+                <label style="font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #333;">
+                  <input type="radio" name="importStrategy" value="append" checked style="transform: scale(1.1);"> Append to catalog
+                </label>
+                <label style="font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #d9534f;">
+                  <input type="radio" name="importStrategy" value="overwrite" style="transform: scale(1.1);"> Overwrite catalog
+                </label>
+              </div>
+            </div>
+            <button type="button" id="importScrapedBtn" class="btn-action" style="background-color: var(--success-color); font-size: 14px; padding: 12px 24px;">
+              Save Selected Products
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STOREFRONT CATALOG MANAGER -->
+    <div class="admin-card" id="catalogCard">
+      <div class="admin-card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <span style="display: flex; align-items: center; gap: 8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary-color);"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          Storefront Catalog Manager (<span id="totalCatalogProductsCount">0</span>)
+        </span>
+        <button type="button" id="saveCatalogBtn" class="btn-action" style="background-color: var(--primary-color); display: inline-flex; align-items: center; gap: 5px;">
+          Save Catalog Changes
+        </button>
+      </div>
+
+      <!-- Catalog Selection Dropdown -->
+      <div style="background-color: #f7f9fa; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px 15px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <label style="font-size: 13px; font-weight: 700; color: #2c3e50;">Active Catalog:</label>
+          <select id="catalogSelector" class="form-input" style="width: auto; min-width: 250px; padding: 6px 12px; font-size: 13px; font-weight: 600; border-color: var(--primary-color); background-color: #fff; cursor: pointer;">
+            <option value="products.json">Storefront Main Catalog (products.json)</option>
+          </select>
+          <a id="viewStorefrontLink" href="/" target="_blank" class="btn-action" style="background-color: #fff; color: var(--primary-color); border: 1px solid var(--primary-color); text-decoration: none; padding: 6px 12px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; height: 32px; border-radius: 4px;">
+            View Storefront
+          </a>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
+          All operations below apply to the selected catalog.
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap;">
+        <div style="flex-grow: 1;">
+          <input type="text" id="catalogSearchInput" class="form-input" placeholder="Search catalog products by title..." style="padding: 10px 12px; font-size: 13px;">
+        </div>
+        <button type="button" id="toggleAddProductFormBtn" class="btn-action" style="background-color: #fff; color: var(--primary-color); border: 1px solid var(--primary-color); padding: 8px 16px; font-size: 13px;">
+          + Add Product Manually
+        </button>
+      </div>
+
+      <!-- Add Product Form (Hidden by default) -->
+      <div id="addProductForm" style="display: none; background-color: #f8f9fa; border: 1px solid var(--border-color); border-radius: 6px; padding: 15px; margin-bottom: 20px;">
+        <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; color: #2c3e50;">Add New Product to Catalog List</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px;">
+          <div>
+            <label class="form-label" for="newProdTitle">Product Title *</label>
+            <input type="text" id="newProdTitle" class="form-input" placeholder="e.g. Prestige 5 Litres pressure cooker" style="padding: 8px 10px; font-size: 13px;">
+          </div>
+          <div>
+            <label class="form-label" for="newProdImage">Primary Image URL *</label>
+            <input type="url" id="newProdImage" class="form-input" placeholder="e.g. https://m.media-amazon.com/..." style="padding: 8px 10px; font-size: 13px;">
+          </div>
+          <div>
+            <label class="form-label" for="newProdOrigPrice">Original Price (₹) *</label>
+            <input type="number" id="newProdOrigPrice" class="form-input" placeholder="e.g. 3999" min="0" style="padding: 8px 10px; font-size: 13px;">
+          </div>
+          <div>
+            <label class="form-label" for="newProdSellPrice">Selling Price (₹) *</label>
+            <input type="number" id="newProdSellPrice" class="form-input" placeholder="e.g. 299" min="0" style="padding: 8px 10px; font-size: 13px;">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" id="cancelAddProductBtn" class="btn-action" style="background-color: #e2e6ea; color: #333; border: 1px solid #ddd; padding: 6px 12px; font-size: 12px;">Cancel</button>
+          <button type="button" id="submitAddProductBtn" class="btn-action" style="background-color: var(--success-color); padding: 6px 12px; font-size: 12px;">Add to List</button>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto; max-height: 480px; border: 1px solid var(--border-color); border-radius: 6px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);">
+        <table class="orders-table" style="margin-top: 0;">
+          <thead style="position: sticky; top: 0; z-index: 10; background: #f7f9fa; box-shadow: 0 1px 0 #ddd;">
+            <tr>
+              <th style="width: 50px; text-align: center;">ID</th>
+              <th style="width: 60px; text-align: center;">Image</th>
+              <th>Product Title</th>
+              <th style="width: 140px;">Original Price (₹)</th>
+              <th style="width: 140px;">Selling Price (₹)</th>
+              <th style="width: 90px; text-align: center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Fetch current UPI config
+    async function loadUpiConfig() {
+      try {
+        const res = await fetch('/api/config');
+        const data = await res.json();
+        document.getElementById('activeUpi').textContent = data.upi_id;
+        document.getElementById('upiInput').value = data.upi_id;
+      } catch (err) {
+        console.error("Error loading UPI config:", err);
+      }
+    }
+
+    // Update UPI config on submit
+    document.getElementById('upiForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newUpi = document.getElementById('upiInput').value.trim();
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ upi_id: newUpi })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          alert("UPI Address successfully updated!");
+          document.getElementById('activeUpi').textContent = newUpi;
+        } else {
+          alert("Error updating UPI ID: " + result.message);
+        }
+      } catch (err) {
+        console.error("Error saving UPI ID:", err);
+      }
+    });
+
+    // Fetch orders and calculate stats
+    async function loadOrders() {
+      try {
+        const res = await fetch('/api/orders');
+        const orders = await res.json();
+        renderOrders(orders);
+      } catch (err) {
+        console.error("Error loading orders:", err);
+      }
+    }
+
+    function renderOrders(orders) {
+      const tbody = document.getElementById('ordersTableBody');
+      const totalOrdersEl = document.getElementById('totalOrders');
+      const totalRevenueEl = document.getElementById('totalRevenue');
+
+      totalOrdersEl.textContent = orders.length;
+
+      let revenue = 0;
+      if (orders.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">
+              No orders recorded yet. Place a test checkout to see orders appear here!
+            </td>
+          </tr>
+        `;
+        totalRevenueEl.textContent = "0";
+        return;
+      }
+
+      // Populate orders list sorted by date descending
+      const sortedOrders = [...orders].reverse();
+      tbody.innerHTML = sortedOrders.map(o => {
+        const price = parseInt(o.price, 10) || 0;
+        revenue += price;
+        
+        // Date format
+        const dateStr = o.timestamp ? new Date(o.timestamp).toLocaleString() : 'N/A';
+        const statusClass = (o.status && o.status.toLowerCase() === 'success') ? 'success' : 'pending';
+        
+        return `
+          <tr>
+            <td style="font-family: monospace; font-weight: bold;">${o.order_id || 'N/A'}</td>
+            <td>
+              <div style="font-weight: 600;">${o.name || 'N/A'}</div>
+              <div style="font-size: 11px; color: #777;">Ph: ${o.mobile || 'N/A'}</div>
+              <div style="font-size: 11px; color: #777;">${o.city || 'N/A'}, ${o.state || 'N/A'}</div>
+            </td>
+            <td>
+              <div style="max-width: 320px; font-weight: 500; font-size: 11px; line-height: 1.4; max-height: 120px; overflow-y: auto;">
+                ${o.products && o.products.length > 0 
+                  ? o.products.map(p => `<div style="margin-bottom: 4px; border-bottom: 1px dashed #f0f0f0; padding-bottom: 3px;">• ${p.title} <span style="color:var(--accent-color); font-weight: 700;">x${p.quantity}</span> (₹${p.selling_price})</div>`).join('') 
+                  : o.product_title || 'N/A'}
+              </div>
+            </td>
+            <td style="font-weight: bold; color: var(--text-dark);">₹${price}</td>
+            <td style="text-transform: capitalize;">${o.payment_method || 'N/A'}</td>
+            <td><span class="status-badge ${statusClass}">${o.status || 'Pending'}</span></td>
+            <td style="color: #666; font-size: 11px;">${dateStr}</td>
+          </tr>
+        `;
+      }).join('');
+
+      totalRevenueEl.textContent = revenue;
+    }
+
+    // --- CATALOG SCRAPER & MANAGER LOGIC ---
+    let catalogProducts = []; // hold current products loaded from current catalog
+    let scrapedProductsList = []; // hold temporary scraped products
+    let currentCatalogPath = 'products.json'; // active catalog path
+
+    // Re-population of dropdown and setting select value
+    async function refreshCatalogDropdown(selectPath = currentCatalogPath) {
+      try {
+        const res = await fetch('/api/catalogs');
+        if (res.ok) {
+          const catalogs = await res.json();
+          const selector = document.getElementById('catalogSelector');
+          if (!selector) return;
+          
+          selector.innerHTML = catalogs.map(path => {
+            let label = path;
+            if (path === 'products.json') {
+              label = 'Storefront Main Catalog (products.json)';
+            } else if (path.startsWith('catalogs/')) {
+              const parts = path.split('/');
+              if (parts.length >= 3) {
+                const folder = parts[1];
+                const file = parts[2].replace('.json', '');
+                label = `Folder: ${folder} • Script: ${file}`;
+              }
+            }
+            return `<option value="${path}">${escapeHtml(label)}</option>`;
+          }).join('');
+          
+          // Ensure selectPath is in catalogs, otherwise fallback to products.json
+          if (catalogs.includes(selectPath)) {
+            selector.value = selectPath;
+          } else {
+            selector.value = 'products.json';
+          }
+          currentCatalogPath = selector.value;
+        }
+      } catch (err) {
+        console.error("Error listing catalogs:", err);
+      }
+    }
+
+    // Load selected catalog from server
+    async function loadCatalog(catalogPath = 'products.json') {
+      currentCatalogPath = catalogPath;
+      
+      const viewLink = document.getElementById('viewStorefrontLink');
+      if (viewLink) {
+        viewLink.href = `/?catalog=${encodeURIComponent(catalogPath)}`;
+      }
+      
+      try {
+        const res = await fetch('/' + catalogPath);
+        if (res.ok) {
+          catalogProducts = await res.json();
+          document.getElementById('totalCatalogProductsCount').textContent = catalogProducts.length;
+          filterCatalog();
+        } else {
+          console.error("Failed to load catalog file: " + catalogPath);
+        }
+      } catch (err) {
+        console.error("Error loading products catalog:", err);
+      }
+    }
+
+    // Render catalog items in the management table
+    function renderCatalogTable(productsToRender) {
+      const tbody = document.getElementById('catalogTableBody');
+      if (productsToRender.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+              No products match the criteria or the catalog is empty.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = productsToRender.map((p, index) => {
+        const primaryImage = (p.images && p.images.length > 0) ? p.images[0] : '';
+        return `
+          <tr data-product-id="${p.id}">
+            <td style="text-align: center; font-weight: bold; color: #666;">${p.id}</td>
+            <td style="text-align: center; display: flex; justify-content: center; align-items: center; min-height: 50px;">
+              <img class="table-thumb" src="${primaryImage}" alt="thumb" onerror="this.src='https://placehold.co/40x40?text=No+Img'">
+            </td>
+            <td>
+              <input type="text" class="table-input catalog-title-input" value="${escapeHtml(p.title)}" style="font-weight: 500;">
+            </td>
+            <td>
+              <input type="number" class="table-input catalog-original-price-input" value="${p.original_price}" min="0">
+            </td>
+            <td>
+              <input type="number" class="table-input catalog-selling-price-input" value="${p.selling_price}" min="0" style="color: var(--success-color); font-weight: 700;">
+            </td>
+            <td style="text-align: center;">
+              <button type="button" class="btn-action btn-danger delete-catalog-item-btn" style="padding: 5px 10px; font-size: 11px; border-radius: 4px;" data-id="${p.id}">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Add delete button event listeners
+      tbody.querySelectorAll('.delete-catalog-item-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const prodId = parseInt(e.target.getAttribute('data-id'), 10);
+          deleteCatalogItem(prodId);
+        });
+      });
+    }
+
+    // Delete item from catalog (in memory)
+    function deleteCatalogItem(id) {
+      if (!confirm(`Are you sure you want to remove product #${id} from the list? (Make sure to click 'Save Catalog Changes' to persist to the server)`)) {
+        return;
+      }
+      catalogProducts = catalogProducts.filter(p => p.id !== id);
+      document.getElementById('totalCatalogProductsCount').textContent = catalogProducts.length;
+      
+      // Re-run search/render
+      filterCatalog();
+    }
+
+    // Filter catalog table by search query
+    function filterCatalog() {
+      const query = document.getElementById('catalogSearchInput').value.trim().toLowerCase();
+      if (!query) {
+        renderCatalogTable(catalogProducts);
+      } else {
+        const filtered = catalogProducts.filter(p => p.title.toLowerCase().includes(query));
+        renderCatalogTable(filtered);
+      }
+    }
+
+    // Search catalog input listener
+    document.getElementById('catalogSearchInput').addEventListener('input', filterCatalog);
+
+    // Save changes to the server
+    async function saveCatalogToServer(productsArray, targetPath = currentCatalogPath) {
+      try {
+        const res = await fetch('/save-products', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            catalog_path: targetPath,
+            products: productsArray
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          alert(`Catalog updated successfully for "${targetPath}"!`);
+          await refreshCatalogDropdown(targetPath);
+          await loadCatalog(targetPath); // reload
+        } else {
+          alert("Error saving catalog: " + result.message);
+        }
+      } catch (err) {
+        console.error("Error saving catalog changes:", err);
+        alert("Network error: failed to save changes.");
+      }
+    }
+
+    // Handle "Save Catalog Changes" click
+    document.getElementById('saveCatalogBtn').addEventListener('click', async () => {
+      // Read values from inputs dynamically
+      const rows = document.querySelectorAll('#catalogTableBody tr[data-product-id]');
+      const updatedProducts = [];
+
+      for (let row of rows) {
+        const prodId = parseInt(row.getAttribute('data-product-id'), 10);
+        const origProd = catalogProducts.find(p => p.id === prodId);
+        if (!origProd) continue;
+
+        const title = row.querySelector('.catalog-title-input').value.trim();
+        const originalPrice = parseInt(row.querySelector('.catalog-original-price-input').value, 10) || 0;
+        const sellingPrice = parseInt(row.querySelector('.catalog-selling-price-input').value, 10) || 0;
+
+        if (!title) {
+          alert("Product title cannot be empty!");
+          row.querySelector('.catalog-title-input').focus();
+          return;
+        }
+
+        // Merge back into original object representation to preserve other keys (images, specs, about)
+        const updatedProd = {
+          ...origProd,
+          title: title,
+          original_price: originalPrice,
+          selling_price: sellingPrice
+        };
+        updatedProducts.push(updatedProd);
+      }
+
+      // If we filtered out some rows, we need to make sure we don't drop the ones that weren't displayed
+      const renderedIds = updatedProducts.map(p => p.id);
+      const nonRenderedProducts = catalogProducts.filter(p => !renderedIds.includes(p.id));
+      
+      const finalProductsList = [...nonRenderedProducts, ...updatedProducts].sort((a,b) => a.id - b.id);
+
+      await saveCatalogToServer(finalProductsList, currentCatalogPath);
+    });
+
+    // Handle dropdown selector change
+    document.getElementById('catalogSelector').addEventListener('change', async (e) => {
+      await loadCatalog(e.target.value);
+    });
+
+    // Toggle manual add form
+    const addProductForm = document.getElementById('addProductForm');
+    const toggleAddFormBtn = document.getElementById('toggleAddProductFormBtn');
+    
+    toggleAddFormBtn.addEventListener('click', () => {
+      if (addProductForm.style.display === 'none') {
+        addProductForm.style.display = 'block';
+        toggleAddFormBtn.textContent = "Close Form";
+        document.getElementById('newProdTitle').focus();
+      } else {
+        addProductForm.style.display = 'none';
+        toggleAddFormBtn.textContent = "+ Add Product Manually";
+      }
+    });
+
+    document.getElementById('cancelAddProductBtn').addEventListener('click', () => {
+      addProductForm.style.display = 'none';
+      toggleAddFormBtn.textContent = "+ Add Product Manually";
+      clearAddProductForm();
+    });
+
+    function clearAddProductForm() {
+      document.getElementById('newProdTitle').value = '';
+      document.getElementById('newProdImage').value = '';
+      document.getElementById('newProdOrigPrice').value = '';
+      document.getElementById('newProdSellPrice').value = '';
+    }
+
+    // Add manual product to in-memory list
+    document.getElementById('submitAddProductBtn').addEventListener('click', () => {
+      const title = document.getElementById('newProdTitle').value.trim();
+      const imageUrl = document.getElementById('newProdImage').value.trim();
+      const origPriceVal = document.getElementById('newProdOrigPrice').value;
+      const sellPriceVal = document.getElementById('newProdSellPrice').value;
+
+      if (!title || !imageUrl || !origPriceVal || !sellPriceVal) {
+        alert("Please fill in all required fields!");
+        return;
+      }
+
+      const origPrice = parseInt(origPriceVal, 10);
+      const sellPrice = parseInt(sellPriceVal, 10);
+
+      // Find next sequential ID
+      const nextId = catalogProducts.reduce((max, p) => p.id > max ? p.id : max, 0) + 1;
+
+      const newProduct = {
+        id: nextId,
+        title: title,
+        images: [imageUrl],
+        original_price: origPrice,
+        selling_price: sellPrice,
+        discount: "",
+        specs: {},
+        about: []
+      };
+
+      catalogProducts.push(newProduct);
+      document.getElementById('totalCatalogProductsCount').textContent = catalogProducts.length;
+      
+      // Clear and close
+      clearAddProductForm();
+      addProductForm.style.display = 'none';
+      toggleAddFormBtn.textContent = "+ Add Product Manually";
+
+      // Render updated list
+      filterCatalog();
+      alert(`Product "${title}" added to list. Click "Save Catalog Changes" to save to the storefront!`);
+    });
+
+    // --- SCRAPER ACTIONS ---
+    const scrapeBtn = document.getElementById('scrapeBtn');
+    const scrapeBtnText = document.getElementById('scrapeBtnText');
+    const scrapeSpinner = document.getElementById('scrapeSpinner');
+    const scrapeStatus = document.getElementById('scrapeStatus');
+    const scrapeUrlInput = document.getElementById('scrapeUrlInput');
+    const scrapedPreviewContainer = document.getElementById('scrapedPreviewContainer');
+    const scrapedTableBody = document.getElementById('scrapedTableBody');
+    const scrapedCountSpan = document.getElementById('scrapedCount');
+
+    // Trigger Scraper
+    scrapeBtn.addEventListener('click', async () => {
+      const targetUrl = scrapeUrlInput.value.trim();
+      if (!targetUrl) {
+        alert("Please enter a valid target URL!");
+        scrapeUrlInput.focus();
+        return;
+      }
+
+      // UI Loading State
+      scrapeBtn.disabled = true;
+      scrapeBtnText.textContent = "Scanning...";
+      scrapeSpinner.style.display = 'inline-block';
+      
+      scrapeStatus.style.display = 'block';
+      scrapeStatus.style.backgroundColor = '#eef2f7';
+      scrapeStatus.style.border = '1px solid #cce5ff';
+      scrapeStatus.style.color = '#004085';
+      scrapeStatus.innerHTML = `Running scraper on backend for <strong>${escapeHtml(targetUrl)}</strong>... Please wait up to 10 seconds.`;
+
+      scrapedPreviewContainer.style.display = 'none';
+      scrapedTableBody.innerHTML = '';
+      scrapedProductsList = [];
+
+      try {
+        const res = await fetch('/api/scrape', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ url: targetUrl })
+        });
+        
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+          scrapedProductsList = data.products || [];
+          renderScrapedPreview(scrapedProductsList);
+          
+          scrapeStatus.style.backgroundColor = '#d4edda';
+          scrapeStatus.style.border = '1px solid #c3e6cb';
+          scrapeStatus.style.color = '#155724';
+          scrapeStatus.innerHTML = `Successfully loaded catalog! Found <strong>${scrapedProductsList.length}</strong> products.`;
+        } else {
+          throw new Error(data.message || 'Scrape failed');
+        }
+      } catch (err) {
+        console.error("Scraping error:", err);
+        scrapeStatus.style.backgroundColor = '#f8d7da';
+        scrapeStatus.style.border = '1px solid #f5c6cb';
+        scrapeStatus.style.color = '#721c24';
+        scrapeStatus.innerHTML = `<strong>Error during extraction:</strong> ${escapeHtml(err.message || err)}. Standard backup items loaded in preview below.`;
+        
+        // Show fallback
+        scrapedProductsList = getLocalFallbackCatalog();
+        renderScrapedPreview(scrapedProductsList);
+      } finally {
+        scrapeBtn.disabled = false;
+        scrapeBtnText.textContent = "Extract Catalog";
+        scrapeSpinner.style.display = 'none';
+      }
+    });
+
+    // Toggle custom catalog input elements based on selection
+    document.querySelectorAll('input[name="importDestination"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const customInputs = document.getElementById('customCatalogInputs');
+        if (e.target.value === 'custom') {
+          customInputs.style.display = 'block';
+          document.getElementById('importFolderName').focus();
+        } else {
+          customInputs.style.display = 'none';
+        }
+      });
+    });
+
+    // Render Scraped Preview table
+    function renderScrapedPreview(products) {
+      scrapedCountSpan.textContent = products.length;
+      scrapedPreviewContainer.style.display = 'block';
+
+      if (products.length === 0) {
+        scrapedTableBody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">
+              No products could be extracted.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      scrapedTableBody.innerHTML = products.map((p, idx) => {
+        const primaryImage = (p.images && p.images.length > 0) ? p.images[0] : 'https://placehold.co/40x40?text=No+Img';
+        return `
+          <tr data-scraped-index="${idx}">
+            <td style="text-align: center;">
+              <input type="checkbox" class="scraped-import-check" checked style="transform: scale(1.2); cursor: pointer;">
+            </td>
+            <td style="text-align: center; display: flex; justify-content: center; align-items: center; min-height: 50px;">
+              <img class="table-thumb" src="${primaryImage}" alt="thumb" onerror="this.src='https://placehold.co/40x40?text=No+Img'">
+            </td>
+            <td>
+              <input type="text" class="table-input scraped-title-input" value="${escapeHtml(p.title)}" style="font-weight: 500;">
+            </td>
+            <td>
+              <input type="number" class="table-input scraped-original-price-input" value="${p.original_price}" min="0">
+            </td>
+            <td>
+              <input type="number" class="table-input scraped-selling-price-input" value="${p.selling_price}" min="0" style="color: var(--success-color); font-weight: 700;">
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Select/Deselect buttons for scraper preview
+    document.getElementById('selectAllScrapedBtn').addEventListener('click', () => {
+      document.querySelectorAll('.scraped-import-check').forEach(cb => cb.checked = true);
+    });
+
+    document.getElementById('deselectAllScrapedBtn').addEventListener('click', () => {
+      document.querySelectorAll('.scraped-import-check').forEach(cb => cb.checked = false);
+    });
+
+    // Import scraped products to catalog
+    document.getElementById('importScrapedBtn').addEventListener('click', async () => {
+      const rows = document.querySelectorAll('#scrapedTableBody tr[data-scraped-index]');
+      const selectedProducts = [];
+
+      for (let row of rows) {
+        const idx = parseInt(row.getAttribute('data-scraped-index'), 10);
+        const isChecked = row.querySelector('.scraped-import-check').checked;
+        if (!isChecked) continue;
+
+        const title = row.querySelector('.scraped-title-input').value.trim();
+        const originalPrice = parseInt(row.querySelector('.scraped-original-price-input').value, 10) || 0;
+        const sellingPrice = parseInt(row.querySelector('.scraped-selling-price-input').value, 10) || 0;
+
+        if (!title) {
+          alert(`Product title at row #${idx + 1} cannot be empty!`);
+          row.querySelector('.scraped-title-input').focus();
+          return;
+        }
+
+        const baseProd = scrapedProductsList[idx];
+        const productData = {
+          ...baseProd,
+          title: title,
+          original_price: originalPrice,
+          selling_price: sellingPrice
+        };
+        selectedProducts.push(productData);
+      }
+
+      if (selectedProducts.length === 0) {
+        alert("Please select at least one product to import!");
+        return;
+      }
+
+      // Determine target catalog path
+      const importDest = document.querySelector('input[name="importDestination"]:checked').value;
+      let targetPath = 'products.json';
+      let existingProducts = [];
+      
+      if (importDest === 'custom') {
+        const folderName = document.getElementById('importFolderName').value.trim();
+        const scriptName = document.getElementById('importScriptName').value.trim();
+        
+        if (!folderName || !scriptName) {
+          alert("Please fill in both Folder Name and Script / Catalog Name for custom categorization!");
+          return;
+        }
+        
+        const sanitizedFolder = folderName.replace(/[^a-zA-Z0-9_\-]/g, '');
+        const sanitizedScript = scriptName.replace(/[^a-zA-Z0-9_\-]/g, '');
+        
+        if (!sanitizedFolder || !sanitizedScript) {
+          alert("Folder name and script name must contain valid alphanumeric characters.");
+          return;
+        }
+        
+        targetPath = `catalogs/${sanitizedFolder}/${sanitizedScript}.json`;
+      }
+
+      const strategy = document.querySelector('input[name="importStrategy"]:checked').value;
+      
+      // Load existing target catalog products if we are appending
+      if (strategy === 'append') {
+        try {
+          const checkRes = await fetch('/' + targetPath);
+          if (checkRes.ok) {
+            existingProducts = await checkRes.json();
+          }
+        } catch (e) {
+          console.log("No existing catalog found at " + targetPath + ", starting fresh.");
+        }
+      }
+
+      let finalProductsList = [];
+
+      if (strategy === 'overwrite') {
+        if (!confirm(`WARNING: This will overwrite/create the catalog at "${targetPath}" with these ${selectedProducts.length} items. Are you sure you want to proceed?`)) {
+          return;
+        }
+        // Map new sequence IDs
+        finalProductsList = selectedProducts.map((p, index) => ({
+          ...p,
+          id: index + 1
+        }));
+      } else {
+        // Append strategy
+        const currentMaxId = existingProducts.reduce((max, p) => p.id > max ? p.id : max, 0);
+        const appended = selectedProducts.map((p, index) => ({
+          ...p,
+          id: currentMaxId + index + 1
+        }));
+        finalProductsList = [...existingProducts, ...appended];
+      }
+
+      await saveCatalogToServer(finalProductsList, targetPath);
+      
+      // Hide preview pane on success
+      scrapedPreviewContainer.style.display = 'none';
+      scrapeStatus.style.display = 'none';
+    });
+
+    // Helper functions
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getLocalFallbackCatalog() {
+      return [
+        {
+          "id": 1,
+          "title": "Prestige 5 Litres Svachh Nakshatra Plus Induction Base Inner Lid Hard Anodised Pressure Handi |Black",
+          "images": ["https://m.media-amazon.com/images/I/713Kl1I0CyL._SL1500_.jpg"],
+          "original_price": 4155,
+          "selling_price": 278,
+          "discount": "",
+          "specs": {},
+          "about": []
+        },
+        {
+          "id": 2,
+          "title": "Crompton Hill Briz 1200 mm (48 inch) High Speed 3 Blade Ceiling Fan",
+          "images": ["https://rukminim2.flixcart.com/image/612/612/xif0q/fan/v/s/w/hill-briz-basic-77-1-induction-ceiling-fan-1200-crompton-original-imahn2dhnzxzgrz7.jpeg?q=70"],
+          "original_price": 17009,
+          "selling_price": 399,
+          "discount": "",
+          "specs": {},
+          "about": []
+        },
+        {
+          "id": 3,
+          "title": "LG 28 L Convection Microwave Oven (MC2846SL, Silver)",
+          "images": ["https://m.media-amazon.com/images/I/71qaGnOxACL._SX679_.jpg"],
+          "original_price": 4789,
+          "selling_price": 378,
+          "discount": "",
+          "specs": {},
+          "about": []
+        }
+      ];
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadUpiConfig();
+      loadOrders();
+      await refreshCatalogDropdown('products.json');
+      await loadCatalog(currentCatalogPath);
+    });
+  </script>
+</body>
+</html>

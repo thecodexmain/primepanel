@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deals of the Day - Kitchen & Salad Hub</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="header-top">
+        <a href="/" class="menu-logo-area">
+          <!-- Hamburger menu icon -->
+          <svg fill="#FFF" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"></path>
+          </svg>
+          <!-- White Flipkart Logo -->
+          <img src="https://kitchhsalhub.vercel.app/uploads/Q18Ifxk.webp" style="width: 85px; margin-left: 2px; vertical-align: middle;" alt="Flipkart">
+        </a>
+        <a href="/ordersummdary" class="cart-icon-wrapper">
+          <!-- Shopping Cart Icon -->
+          <svg width="20" height="20" viewBox="0 0 15 15" xmlns="http://www.w3.org/2000/svg">
+            <g fill="#fff" fill-rule="evenodd">
+              <path d="m5.189 13.04c0 .996-.791 1.804-1.767 1.804-.976 0-1.767-.808-1.767-1.804 0-.996.791-1.804 1.767-1.804.976 0 1.767.808 1.767 1.804"></path>
+              <path d="m14.912 2.259h-14.298l2.247 6.917c.042.129.16.216.293.216h8.06c-.064.69-.629 1.841-1.702 1.841h-6.04l1.072 1.991h5.611c1.881 0 2.938-2.278 3.657-4.719.888-3.01 1.219-6.245 1.106-6.245"></path>
+              <path d="m.615 2.259l-.592-1.828c-.08-.207.069-.431.287-.431h1.482c.126 0 .24.079.287.198l.682 2.061c0 0-.63 1.642-1.942.066"></path>
+              <path d="m2.262.756c0 0 .498 1.503 2.234 1.503l-1.736.749-1.104-.749.607-1.503"></path>
+              <path d="m13.424 13.325c0 .837-.664 1.516-1.484 1.516-.82 0-1.484-.679-1.484-1.516 0-.837.664-1.516 1.484-1.516.82 0 1.484.679 1.484 1.516"></path>
+            </g>
+          </svg>
+          <span class="cart-badge" id="cartBadgeCount">1</span>
+        </a>
+      </div>
+      <div class="search-bar-wrapper">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search for Products, Brands and More">
+      </div>
+    </header>
+ 
+    <!-- Homepage Promotion Banners Carousel -->
+    <div class="homepage-carousel-container">
+      <div class="homepage-carousel-slides">
+        <div class="homepage-carousel-slide active">
+          <img src="https://kitchhsalhub.vercel.app/uploads/top-bg.a2aad345a2d903ce5659.jpg" alt="Special Deal Banner">
+        </div>
+        <div class="homepage-carousel-slide">
+          <img src="https://rukminim2.flixcart.com/fk-p-flap/800/311/image/f2422da39d7c3f73.jpg" alt="Mega Sale Deal">
+        </div>
+        <div class="homepage-carousel-slide">
+          <img src="https://rukminim2.flixcart.com/fk-p-flap/800/311/image/6c789488d8064b86.jpg" alt="Kitchenware Offer">
+        </div>
+      </div>
+      <button class="homepage-carousel-btn homepage-carousel-prev">&#10094;</button>
+      <button class="homepage-carousel-btn homepage-carousel-next">&#10095;</button>
+      <div class="homepage-carousel-dots">
+        <span class="homepage-carousel-dot active" data-index="0"></span>
+        <span class="homepage-carousel-dot" data-index="1"></span>
+        <span class="homepage-carousel-dot" data-index="2"></span>
+      </div>
+    </div>
+
+    <!-- Deals of the Day countdown banner -->
+    <div class="deal-timer-banner">
+      <div class="deal-label">Deals of the Day</div>
+      <div class="timer-box" id="dealTimer">
+        <!-- Clock SVG -->
+        <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" style="font-size:16px" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg">
+          <path d="M256,8C119,8,8,119,8,256S119,504,256,504,504,393,504,256,393,8,256,8Zm0,448A208,208,0,1,1,464,256,208.23,208.23,0,0,1,256,456Zm16-296H240v120l104,62.4,16-26.2-88-52.8Z"></path>
+        </svg>
+        <span id="timerText">11:28:45</span>
+      </div>
+    </div>
+
+    <!-- Sale is Live Pulsing Badge Banner -->
+    <div class="live-badge-glow">
+      🔥 MID-YEAR MEGA SALE IS LIVE - UP TO 95% OFF! 🔥
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products-grid" id="productsGrid">
+      <!-- Loader indicator initially -->
+      <div style="grid-column: 1 / span 2; text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px;">
+        Loading curated deals...
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Timer Logic for Deals of the Day
+    function initTimer() {
+      // Set end time for today's deal (11 hours 28 mins from now, or stored in localStorage)
+      let endTime = localStorage.getItem('deal_end_time');
+      if (!endTime) {
+        endTime = Date.now() + (11 * 3600 * 1000) + (28 * 60 * 1000) + (45 * 1000);
+        localStorage.setItem('deal_end_time', endTime);
+      } else {
+        endTime = parseInt(endTime, 10);
+        if (endTime < Date.now()) {
+          // Reset if expired
+          endTime = Date.now() + (11 * 3600 * 1000) + (28 * 60 * 1000) + (45 * 1000);
+          localStorage.setItem('deal_end_time', endTime);
+        }
+      }
+
+      function updateClock() {
+        const remaining = endTime - Date.now();
+        if (remaining <= 0) {
+          document.getElementById('timerText').textContent = "Offer Ended";
+          return;
+        }
+
+        const hours = Math.floor((remaining % (24 * 3600 * 1000)) / (3600 * 1000));
+        const mins = Math.floor((remaining % (3600 * 1000)) / (60 * 1000));
+        const secs = Math.floor((remaining % (60 * 1000)) / 1000);
+
+        const hStr = hours.toString().padStart(2, '0');
+        const mStr = mins.toString().padStart(2, '0');
+        const sStr = secs.toString().padStart(2, '0');
+
+        document.getElementById('timerText').textContent = `${hStr}:${mStr}:${sStr}`;
+      }
+
+      setInterval(updateClock, 1000);
+      updateClock();
+    }
+
+    let allProducts = [];
+    async function loadProducts() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const store = urlParams.get('store') || '';
+        let catalog = urlParams.get('catalog') || '';
+        if (!catalog) {
+          catalog = store ? `catalogs/${store}/products.json` : 'products.json';
+        }
+        if (catalog !== 'products.json' && !catalog.startsWith('catalogs/')) {
+          catalog = 'products.json';
+        }
+        let fetchUrl = '/' + catalog;
+        if (catalog === 'products.json' && store) {
+          fetchUrl += `?store=${encodeURIComponent(store)}`;
+        }
+        const response = await fetch(fetchUrl);
+        allProducts = await response.json();
+        renderProducts(allProducts);
+      } catch (err) {
+        console.error("Error loading products database:", err);
+        document.getElementById('productsGrid').innerHTML = `
+          <div style="grid-column: 1 / span 2; text-align: center; padding: 40px; color: var(--accent-color); font-size: 14px;">
+            Failed to load products. Please refresh.
+          </div>
+        `;
+      }
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById('productsGrid');
+      if (products.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / span 2; text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px;">
+            No products found matching your search.
+          </div>
+        `;
+        return;
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const store = urlParams.get('store') || '';
+      const catalog = urlParams.get('catalog') || (store ? `catalogs/${store}/products.json` : 'products.json');
+
+      grid.innerHTML = products.map(p => {
+        // Handle images
+        const mainImg = (p.images && p.images.length > 0) ? p.images[0] : '';
+        const discountPercentage = Math.round(((p.original_price - p.selling_price) / p.original_price) * 100);
+        
+        return `
+          <a href="/product-details/${p.id}?catalog=${encodeURIComponent(catalog)}${store ? `&store=${encodeURIComponent(store)}` : ''}" class="product-card">
+            <div class="product-img-wrapper">
+              <img src="${mainImg}" alt="${p.title}" class="product-card-img" loading="lazy">
+            </div>
+            <div class="product-info">
+              <div class="product-title">${p.title}</div>
+              <div class="price-row" style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
+                <span class="selling-price">₹${p.selling_price}</span>
+                <img src="https://i.ibb.co/t4RsPCf/SwOvZ3r.png" style="width: 55px; height: auto; object-fit: contain; vertical-align: middle; margin-left: 2px;" alt="Assured">
+                <span class="original-price">₹${p.original_price}</span>
+                <span class="discount-tag">-${discountPercentage}% Off</span>
+              </div>
+              <div class="limited-deal-badge">Limited time deal</div>
+              <div class="delivery-notice">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--success-color);">
+                  <rect x="1" y="3" width="15" height="13"></rect>
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                  <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                  <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                </svg>
+                <span>Free Delivery in Two Days</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    // Search input event listener
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const val = e.target.value.toLowerCase().trim();
+      const filtered = allProducts.filter(p => p.title.toLowerCase().includes(val));
+      renderProducts(filtered);
+    });
+
+    // Update cart badge from localstorage shopping_cart count
+    function updateCartCount() {
+      let cart = [];
+      try {
+        cart = JSON.parse(localStorage.getItem('shopping_cart')) || [];
+      } catch (e) {
+        cart = [];
+      }
+      if (!Array.isArray(cart)) cart = [];
+      const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+      document.getElementById('cartBadgeCount').textContent = count;
+    }
+
+    // Homepage Slideshow Carousel Logic
+    function initHomepageCarousel() {
+      const slides = document.querySelectorAll('.homepage-carousel-slide');
+      const dots = document.querySelectorAll('.homepage-carousel-dot');
+      const prevBtn = document.querySelector('.homepage-carousel-prev');
+      const nextBtn = document.querySelector('.homepage-carousel-next');
+      let currentIdx = 0;
+      let timer = null;
+
+      if (slides.length === 0) return;
+
+      function showSlide(index) {
+        slides[currentIdx].classList.remove('active');
+        dots[currentIdx].classList.remove('active');
+        currentIdx = (index + slides.length) % slides.length;
+        slides[currentIdx].classList.add('active');
+        dots[currentIdx].classList.add('active');
+      }
+
+      function nextSlide() {
+        showSlide(currentIdx + 1);
+      }
+
+      function startAutoplay() {
+        stopAutoplay();
+        timer = setInterval(nextSlide, 4000);
+      }
+
+      function stopAutoplay() {
+        if (timer) clearInterval(timer);
+      }
+
+      if (prevBtn && nextBtn) {
+        prevBtn.addEventListener('click', () => {
+          showSlide(currentIdx - 1);
+          startAutoplay();
+        });
+
+        nextBtn.addEventListener('click', () => {
+          showSlide(currentIdx + 1);
+          startAutoplay();
+        });
+      }
+
+      dots.forEach((dot, idx) => {
+        dot.addEventListener('click', () => {
+          showSlide(idx);
+          startAutoplay();
+        });
+      });
+
+      startAutoplay();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTimer();
+      loadProducts();
+      updateCartCount();
+      initHomepageCarousel();
+    });
+  </script>
+</body>
+</html>
